@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookmarks</title>
+  <style>
+    :root {
+      --blue-50:  #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-400: #60a5fa;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-900: #1e3a8a;
+      --gray-50:  #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --red-500:  #ef4444;
+      --radius:   12px;
+      --shadow:   0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md:0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg:0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      min-height: 100vh;
+      transition: background .2s, color .2s;
+    }
+
+    /* ── Header ──────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-600) 100%);
+      padding: 1.5rem 1.25rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(37,99,235,.35);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand span { opacity: .7; font-weight: 400; }
+    .search-wrap {
+      flex: 1;
+      min-width: 180px;
+      position: relative;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,.6);
+      pointer-events: none;
+    }
+    #search {
+      width: 100%;
+      padding: .55rem .75rem .55rem 2.25rem;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      font-size: .95rem;
+      outline: none;
+      transition: background .2s;
+    }
+    #search::placeholder { color: rgba(255,255,255,.6); }
+    #search:focus { background: rgba(255,255,255,.28); }
+
+    /* Dark mode toggle */
+    #dark-toggle {
+      background: rgba(255,255,255,.18);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      padding: .48rem .52rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    #dark-toggle:hover { background: rgba(255,255,255,.3); }
+
+    /* ── Filter chips ────────────────────────────────────── */
+    .filters-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 72px;
+      z-index: 9;
+      transition: background .2s, border-color .2s;
+    }
+    .filters {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: .75rem 1.25rem;
+      display: flex;
+      gap: .5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--gray-200);
+      background: #fff;
+      color: var(--gray-700);
+      font-size: .85rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s;
+      user-select: none;
+    }
+    .chip:hover { border-color: var(--blue-400); color: var(--blue-600); }
+    .chip.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #fff;
+    }
+
+    /* ── Main grid ───────────────────────────────────────── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 6rem;
+    }
+    #count {
+      font-size: .85rem;
+      color: var(--gray-500);
+      margin-bottom: 1rem;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    /* ── Card ────────────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.15rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      transition: box-shadow .2s, transform .2s, background .2s;
+      position: relative;
+    }
+    .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gray-900);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .card-actions { display: flex; gap: .15rem; flex-shrink: 0; }
+    .edit-btn, .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: .2rem;
+      border-radius: 6px;
+      transition: color .15s, background .15s;
+      line-height: 1;
+    }
+    .edit-btn { color: var(--gray-400); }
+    .edit-btn:hover { color: var(--blue-600); background: var(--blue-50); }
+    .delete-btn { color: var(--gray-400); }
+    .delete-btn:hover { color: var(--red-500); background: #fee2e2; }
+    .card-url {
+      font-size: .8rem;
+      color: var(--blue-600);
+      text-decoration: none;
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: color .15s;
+    }
+    .card-url:hover { color: var(--blue-700); text-decoration: underline; }
+    .card-badge {
+      display: inline-block;
+      padding: .2rem .65rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      align-self: flex-start;
+    }
+    .card-notes {
+      font-size: .82rem;
+      color: var(--gray-500);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-date { font-size: .72rem; color: var(--gray-400); margin-top: auto; }
+
+    /* category badge colours */
+    .badge-dev    { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .badge-design { background: #fdf4ff; color: #7e22ce; border-color: #e9d5ff; }
+    .badge-news   { background: #fff7ed; color: #92400e; border-color: #fed7aa; }
+    .badge-prod   { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-200); }
+
+    /* ── Empty state ─────────────────────────────────────── */
+    #empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      display: none;
+    }
+    #empty svg { color: var(--gray-200); margin-bottom: 1rem; }
+    #empty p { color: var(--gray-400); font-size: .95rem; }
+
+    /* ── FAB ─────────────────────────────────────────────── */
+    #fab {
+      position: fixed;
+      bottom: 1.75rem;
+      right: 1.75rem;
+      background: var(--blue-600);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: .75rem 1.4rem;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      transition: background .15s, transform .15s, box-shadow .15s;
+      z-index: 20;
+    }
+    #fab:hover { background: var(--blue-700); transform: translateY(-2px); box-shadow: 0 12px 20px rgba(37,99,235,.35); }
+    #fab:active { transform: translateY(0); }
+
+    /* ── Modal / dialog ──────────────────────────────────── */
+    dialog {
+      border: none;
+      border-radius: var(--radius);
+      padding: 0;
+      width: min(480px, calc(100vw - 2rem));
+      box-shadow: var(--shadow-lg);
+      outline: none;
+      background: #fff;
+      color: var(--gray-900);
+    }
+    dialog::backdrop { background: rgba(0,0,0,.4); backdrop-filter: blur(2px); }
+    .modal-header {
+      padding: 1.25rem 1.5rem 1rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray-400);
+      padding: .25rem;
+      border-radius: 6px;
+      transition: color .15s;
+      line-height: 1;
+    }
+    .close-btn:hover { color: var(--gray-700); }
+    form {
+      padding: 1.25rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: .35rem; }
+    label { font-size: .85rem; font-weight: 600; color: var(--gray-700); }
+    label span { color: var(--gray-400); font-weight: 400; }
+    input[type="text"], input[type="url"], select, textarea {
+      padding: .6rem .8rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: .9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+      background: #fff;
+      color: var(--gray-900);
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue-500); }
+    textarea { resize: vertical; min-height: 72px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .btn-row { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .25rem; }
+    .btn {
+      padding: .6rem 1.25rem;
+      border-radius: 8px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background .15s;
+    }
+    .btn-ghost { background: var(--gray-100); color: var(--gray-700); }
+    .btn-ghost:hover { background: var(--gray-200); }
+    .btn-primary { background: var(--blue-600); color: #fff; }
+    .btn-primary:hover { background: var(--blue-700); }
+
+    /* ── Dark mode ───────────────────────────────────────── */
+    body.dark {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark .filters-wrap {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    body.dark .chip {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    body.dark .chip:hover { border-color: var(--blue-400); color: var(--blue-400); }
+    body.dark .chip.active { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+    body.dark .card { background: #1e293b; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+    body.dark .card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+    body.dark .card-title { color: #f1f5f9; }
+    body.dark .card-notes { color: #94a3b8; }
+    body.dark .card-date { color: #475569; }
+    body.dark .card-url { color: var(--blue-400); }
+    body.dark .card-url:hover { color: #93c5fd; }
+    body.dark #count { color: #94a3b8; }
+    body.dark #empty svg { color: #334155; }
+    body.dark #empty p { color: #64748b; }
+    body.dark .edit-btn:hover { background: rgba(37,99,235,.2); }
+    body.dark .delete-btn:hover { background: rgba(239,68,68,.15); }
+    body.dark dialog { background: #1e293b; color: #f1f5f9; }
+    body.dark .modal-header { border-color: #334155; }
+    body.dark label { color: #cbd5e1; }
+    body.dark label span { color: #64748b; }
+    body.dark input[type="text"],
+    body.dark input[type="url"],
+    body.dark select,
+    body.dark textarea {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.dark input:focus,
+    body.dark select:focus,
+    body.dark textarea:focus { border-color: var(--blue-500); }
+    body.dark .btn-ghost { background: #334155; color: #cbd5e1; }
+    body.dark .btn-ghost:hover { background: #475569; }
+    body.dark .close-btn:hover { color: #f1f5f9; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .brand { font-size: 1.15rem; }
+      #grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      #fab { bottom: 1.25rem; right: 1.25rem; padding: .65rem 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">My Bookmarks <span>Dashboard</span></div>
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+           viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search" type="text" placeholder="Search bookmarks…" autocomplete="off" />
+    </div>
+    <button id="dark-toggle" onclick="toggleDark()" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <!-- moon shown in light mode, sun shown in dark mode -->
+      <svg id="icon-moon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg id="icon-sun" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="filters-wrap">
+  <div class="filters" id="filters"></div>
+</div>
+
+<main>
+  <p id="count"></p>
+  <div id="grid"></div>
+  <div id="empty">
+    <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+    </svg>
+    <p>No bookmarks found. Try a different search or add a new one.</p>
+  </div>
+</main>
+
+<button id="fab" onclick="openModal()">
+  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+       viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add Bookmark
+</button>
+
+<dialog id="modal">
+  <div class="modal-header">
+    <h2 id="modal-title">Add Bookmark</h2>
+    <button class="close-btn" onclick="closeModal()" title="Close">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+           viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <form id="bm-form" onsubmit="handleSubmit(event)">
+    <div class="field">
+      <label for="f-title">Title</label>
+      <input id="f-title" type="text" placeholder="e.g. MDN Web Docs" required />
+    </div>
+    <div class="field">
+      <label for="f-url">URL</label>
+      <input id="f-url" type="url" placeholder="https://example.com" required />
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="f-category">Category</label>
+        <input id="f-category" type="text" list="cat-list" placeholder="e.g. Dev Tools" required />
+        <datalist id="cat-list"></datalist>
+      </div>
+      <div class="field">
+        <label for="f-notes">Notes <span>(optional)</span></label>
+        <input id="f-notes" type="text" placeholder="Short description…" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button type="submit" id="submit-btn" class="btn btn-primary">Save Bookmark</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const STORAGE_KEY      = 'bmapp_bookmarks';
+  const DARK_KEY         = 'bmapp_dark';
+
+  const SAMPLES = [
+    { id: uid(), title: 'GitHub',       url: 'https://github.com',                category: 'Dev Tools',   notes: 'Code hosting and collaboration.',           date: '2026-06-01' },
+    { id: uid(), title: 'MDN Web Docs', url: 'https://developer.mozilla.org',      category: 'Dev Tools',   notes: 'Definitive reference for HTML, CSS, and JS.',date: '2026-06-02' },
+    { id: uid(), title: 'Can I use…',   url: 'https://caniuse.com',                category: 'Dev Tools',   notes: 'Browser support tables for web features.',   date: '2026-06-03' },
+    { id: uid(), title: 'Figma',        url: 'https://figma.com',                  category: 'Design',      notes: 'Collaborative UI design tool.',              date: '2026-06-04' },
+    { id: uid(), title: 'Dribbble',     url: 'https://dribbble.com',               category: 'Design',      notes: 'Design inspiration and portfolios.',         date: '2026-06-05' },
+    { id: uid(), title: 'Hacker News',  url: 'https://news.ycombinator.com',       category: 'News',        notes: 'Tech and startup news aggregator.',          date: '2026-06-06' },
+    { id: uid(), title: 'Notion',       url: 'https://notion.so',                  category: 'Productivity',notes: 'All-in-one notes and project management.',   date: '2026-06-07' },
+    { id: uid(), title: 'Excalidraw',   url: 'https://excalidraw.com',             category: 'Productivity',notes: 'Virtual whiteboard for sketching diagrams.',  date: '2026-06-08' },
+  ];
+
+  function badgeClass(cat) {
+    const c = cat.toLowerCase();
+    if (c.includes('dev') || c.includes('code') || c.includes('tool')) return 'badge-dev';
+    if (c.includes('design') || c.includes('ui') || c.includes('ux'))  return 'badge-design';
+    if (c.includes('news') || c.includes('media'))                      return 'badge-news';
+    return 'badge-prod';
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; } catch { return null; }
+  }
+  function save(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+  // ── State ────────────────────────────────────────────────
+  let bookmarks     = load() || (() => { save(SAMPLES); return [...SAMPLES]; })();
+  let activeCategory = 'All';
+  let searchQuery   = '';
+  let editingId     = null;   // null = add mode, string = edit mode
+
+  // ── Render ───────────────────────────────────────────────
+  function filtered() {
+    const q = searchQuery.trim().toLowerCase();
+    return bookmarks.filter(b => {
+      const catMatch   = activeCategory === 'All' || b.category === activeCategory;
+      const queryMatch = !q || b.title.toLowerCase().includes(q) || b.category.toLowerCase().includes(q);
+      return catMatch && queryMatch;
+    });
+  }
+
+  function renderFilters() {
+    const cats = ['All', ...new Set(bookmarks.map(b => b.category))];
+    document.getElementById('filters').innerHTML = cats.map(c => `
+      <button class="chip${c === activeCategory ? ' active' : ''}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">
+        ${c}
+      </button>`).join('');
+
+    const dl = document.getElementById('cat-list');
+    if (dl) dl.innerHTML = [...new Set(bookmarks.map(b => b.category))]
+      .map(c => `<option value="${c}"></option>`).join('');
+  }
+
+  function renderCards() {
+    const items = filtered();
+    const grid  = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    document.getElementById('count').textContent =
+      items.length === 1 ? '1 bookmark' : `${items.length} bookmarks`;
+
+    if (items.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    grid.innerHTML = items.map(b => `
+      <div class="card" data-id="${b.id}">
+        <div class="card-top">
+          <div class="card-title">${esc(b.title)}</div>
+          <div class="card-actions">
+            <button class="edit-btn" onclick="openEditModal('${b.id}')" title="Edit bookmark">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                   viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="delete-btn" onclick="deleteBookmark('${b.id}')" title="Remove bookmark">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                   viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </div>
+        <a class="card-url" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.url)}</a>
+        <span class="card-badge ${badgeClass(b.category)}">${esc(b.category)}</span>
+        ${b.notes ? `<p class="card-notes">${esc(b.notes)}</p>` : ''}
+        <span class="card-date">${b.date}</span>
+      </div>`).join('');
+  }
+
+  function render() { renderFilters(); renderCards(); }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // ── Actions ──────────────────────────────────────────────
+  function setCategory(cat) { activeCategory = cat; render(); }
+
+  function deleteBookmark(id) {
+    bookmarks = bookmarks.filter(b => b.id !== id);
+    save(bookmarks);
+    if (activeCategory !== 'All' && !bookmarks.some(b => b.category === activeCategory)) {
+      activeCategory = 'All';
+    }
+    render();
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const data = {
+      title:    document.getElementById('f-title').value.trim(),
+      url:      document.getElementById('f-url').value.trim(),
+      category: document.getElementById('f-category').value.trim(),
+      notes:    document.getElementById('f-notes').value.trim(),
+    };
+
+    if (editingId) {
+      bookmarks = bookmarks.map(b => b.id === editingId ? { ...b, ...data } : b);
+    } else {
+      bookmarks.unshift({ id: uid(), date: new Date().toISOString().slice(0, 10), ...data });
+    }
+
+    save(bookmarks);
+    render();
+    closeModal();
+  }
+
+  // ── Modal ────────────────────────────────────────────────
+  function openModal() {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Add Bookmark';
+    document.getElementById('submit-btn').textContent  = 'Save Bookmark';
+    document.getElementById('bm-form').reset();
+    document.getElementById('modal').showModal();
+  }
+
+  function openEditModal(id) {
+    const bm = bookmarks.find(b => b.id === id);
+    if (!bm) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Bookmark';
+    document.getElementById('submit-btn').textContent  = 'Update Bookmark';
+    document.getElementById('f-title').value    = bm.title;
+    document.getElementById('f-url').value      = bm.url;
+    document.getElementById('f-category').value = bm.category;
+    document.getElementById('f-notes').value    = bm.notes || '';
+    document.getElementById('modal').showModal();
+  }
+
+  function closeModal() { document.getElementById('modal').close(); }
+
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  // ── Dark mode ────────────────────────────────────────────
+  function applyDark(dark) {
+    document.body.classList.toggle('dark', dark);
+    document.getElementById('icon-moon').style.display = dark ? 'none'  : '';
+    document.getElementById('icon-sun').style.display  = dark ? ''      : 'none';
+  }
+
+  function toggleDark() {
+    const isDark = !document.body.classList.contains('dark');
+    localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
+    applyDark(isDark);
+  }
+
+  // ── Search ───────────────────────────────────────────────
+  let debounceTimer;
+  document.getElementById('search').addEventListener('input', e => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => { searchQuery = e.target.value; renderCards(); }, 180);
+  });
+
+  // ── Boot ─────────────────────────────────────────────────
+  applyDark(localStorage.getItem(DARK_KEY) === '1');
+  render();
+</script>
+</body>
+</html>
